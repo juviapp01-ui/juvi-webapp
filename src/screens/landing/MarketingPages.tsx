@@ -462,8 +462,25 @@ export function FaqPage() {
         }
         sub="Everything about booking, cancelling and joining JUVI as an artist."
       />
-      <Faq items={FAQ} eyebrow="For customers" />
-      <Faq items={ARTIST_FAQ} id="artist-faq" eyebrow="For artists" />
+      <Faq
+        items={FAQ}
+        eyebrow="For customers"
+        title={
+          <>
+            Booking, <em>made simple.</em>
+          </>
+        }
+      />
+      <Faq
+        items={ARTIST_FAQ}
+        id="artist-faq"
+        eyebrow="For artists"
+        title={
+          <>
+            Joining <em>JUVI.</em>
+          </>
+        }
+      />
     </MarketingLayout>
   );
 }

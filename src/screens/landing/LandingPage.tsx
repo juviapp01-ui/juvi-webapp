@@ -455,7 +455,8 @@ function AtAGlance() {
   ];
   return (
     <section className="lp-glance" aria-label="JUVI at a glance">
-      <div className="lp-container lp-glance-grid">
+      <div className="lp-container">
+        <div className="lp-glance-grid">
         {stats.map((s, i) => (
           <Reveal key={s.label} delay={i * 70} className="lp-glance-item">
             <strong>{s.value}</strong>
@@ -463,6 +464,7 @@ function AtAGlance() {
             <small>{s.note}</small>
           </Reveal>
         ))}
+        </div>
       </div>
     </section>
   );
@@ -986,16 +988,28 @@ function ForArtists() {
 }
 
 export type FaqItem = { q: string; a: string };
-export function Faq({ items = FAQ, id = 'faq', eyebrow = 'FAQ' }: { items?: FaqItem[]; id?: string; eyebrow?: string }) {
+export function Faq({
+  items = FAQ,
+  id = 'faq',
+  eyebrow = 'FAQ',
+  title,
+}: {
+  items?: FaqItem[];
+  id?: string;
+  eyebrow?: string;
+  title?: ReactNode;
+}) {
   return (
     <section className="lp-section lp-faq-section" id={id}>
       <div className="lp-container lp-faq-grid">
         <SectionHead
           eyebrow={eyebrow}
           title={
-            <>
-              Questions, <em>answered.</em>
-            </>
+            title ?? (
+              <>
+                Questions, <em>answered.</em>
+              </>
+            )
           }
           sub={
             <>
