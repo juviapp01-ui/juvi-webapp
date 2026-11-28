@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   IoAdd,
   IoArrowBack,
@@ -29,6 +29,7 @@ import {
   IoOpenOutline,
   IoPawOutline,
   IoPersonOutline,
+  IoPhonePortraitOutline,
   IoPlayCircleOutline,
   IoRibbonOutline,
   IoSchoolOutline,
@@ -67,12 +68,13 @@ const PRESS_URL =
 const CITIES = ['Dimapur', 'Kohima', 'Guwahati', 'Shillong', 'Imphal'];
 
 const NAV = [
-  { href: '#services', label: 'Services' },
-  { href: '#annalia', label: 'Annalia' },
-  { href: '#shop', label: 'Shop' },
-  { href: '#app', label: 'App' },
-  { href: '#artists', label: 'For artists' },
+  { to: '/services', label: 'Services' },
+  { to: '/for-artists', label: 'For artists' },
+  { to: '/#shop', label: 'Shop' },
+  { to: '/#app', label: 'App' },
+  { to: '/about', label: 'About' },
 ];
+const MENU = [...NAV, { to: '/faq', label: 'FAQ' }, { to: '/contact', label: 'Contact' }];
 
 const STEPS = [
   { icon: IoSearchOutline, title: 'Discover', body: 'Browse artists by service, watch their reels and read reviews from past clients.' },
@@ -159,7 +161,7 @@ const FAQ = [
 ];
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
-function useReveal() {
+function useReveal(key?: string) {
   useEffect(() => {
     const els = document.querySelectorAll<HTMLElement>('.lp-reveal');
     if (!('IntersectionObserver' in window)) {
@@ -178,7 +180,7 @@ function useReveal() {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, []);
+  }, [key]);
 }
 
 function useScrollY() {
@@ -287,22 +289,25 @@ function Header({ scrolled }: { scrolled: boolean }) {
         </div>
       </div>
 
-      <header className={`lp-nav ${scrolled ? 'is-scrolled' : ''} ${open ? 'is-open' : ''}`}>
+      <header className={`lp-nav ${scrolled ? 'is-scrolled' : 'is-top'} ${open ? 'is-open' : ''}`}>
         <div className="lp-container lp-nav-inner">
-          <a href="#top" className="lp-wordmark" aria-label="JUVI — back to top" onClick={close}>
+          <Link to="/" className="lp-wordmark" aria-label="JUVI home" onClick={close}>
             JUVI
-          </a>
-          <nav className="lp-nav-links" aria-label="Sections">
+          </Link>
+          <nav className="lp-nav-links" aria-label="Main">
             {NAV.map((n) => (
-              <a key={n.href} href={n.href}>
+              <Link key={n.to} to={n.to}>
                 {n.label}
-              </a>
+              </Link>
             ))}
           </nav>
           <div className="lp-nav-actions">
-            <Link to="/login" className="lp-link-quiet lp-hide-sm">
+            <Link to="/login" className="lp-link-quiet lp-hide-md">
               Sign in
             </Link>
+            <a href="/app" className="lp-btn lp-btn-ghost lp-btn-sm lp-hide-sm">
+              <IoPhonePortraitOutline aria-hidden /> Get App
+            </a>
             <Link to="/login" className="lp-btn lp-btn-dark lp-btn-sm">
               Book now
             </Link>
@@ -322,11 +327,11 @@ function Header({ scrolled }: { scrolled: boolean }) {
 
       <div id="lp-menu" className={`lp-menu ${open ? 'is-open' : ''}`} aria-hidden={!open}>
         <nav className="lp-menu-links" aria-label="Menu">
-          {[...NAV, { href: '#faq', label: 'FAQ' }, { href: '#contact', label: 'Contact' }].map((n, i) => (
-            <a key={n.href} href={n.href} onClick={close} style={{ transitionDelay: open ? `${80 + i * 45}ms` : '0ms' }} tabIndex={open ? 0 : -1}>
+          {MENU.map((n, i) => (
+            <Link key={n.to} to={n.to} onClick={close} style={{ transitionDelay: open ? `${80 + i * 45}ms` : '0ms' }} tabIndex={open ? 0 : -1}>
               <span>0{i + 1}</span>
               {n.label}
-            </a>
+            </Link>
           ))}
         </nav>
         <div className="lp-menu-foot">
@@ -343,79 +348,121 @@ function Header({ scrolled }: { scrolled: boolean }) {
 }
 
 // ─── Sections ───────────────────────────────────────────────────────────────
+// Full-bleed marketing hero (YesMadam / Urban Company pattern): cross-fading
+// looks behind a dark scrim, a bold promise, three clear actions.
+const HERO_SLIDES = [
+  { src: IMG.hero, label: 'Soft glam', pos: '50% 22%' },
+  { src: IMG.bridal, label: 'Indian bridal', pos: '50% 18%' },
+  { src: IMG.party, label: 'Party glam', pos: '50% 25%' },
+];
+
 function Hero() {
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = window.setInterval(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), 5200);
+    return () => window.clearInterval(t);
+  }, []);
+
   return (
     <section className="lp-hero" id="top">
-      <div className="lp-hero-glow" aria-hidden />
-      <div className="lp-container lp-hero-grid">
-        <div className="lp-hero-copy">
-          <p className="lp-eyebrow lp-in" style={{ animationDelay: '60ms' }}>
-            <span className="lp-dot" /> Beauty booking · North-East India
-          </p>
-          <h1 className="lp-display lp-in" style={{ animationDelay: '140ms' }}>
-            Luxury beauty,
-            <br />
-            <em>on demand.</em>
-          </h1>
-          <p className="lp-lede lp-in" style={{ animationDelay: '220ms' }}>
-            Find the region’s most sought-after makeup and beauty artists, see their work, and book a time that suits you
-            — at home or in their studio.
-          </p>
-          <div className="lp-hero-ctas lp-in" style={{ animationDelay: '300ms' }}>
-            <Link to="/login" className="lp-btn lp-btn-dark">
-              Book an artist <IoArrowForward aria-hidden />
-            </Link>
-            <a href="#app" className="lp-btn lp-btn-ghost">
-              Get the app
-            </a>
-          </div>
-          <ul className="lp-hero-proof lp-in" style={{ animationDelay: '380ms' }}>
-            <li>
-              <IoHomeOutline aria-hidden /> Home or studio
-            </li>
-            <li>
-              <IoCalendarOutline aria-hidden /> Live time slots
-            </li>
-            <li>
-              <IoShieldCheckmarkOutline aria-hidden /> Clear refund policy
-            </li>
-          </ul>
-        </div>
+      <div className="lp-hero-media" aria-hidden>
+        {HERO_SLIDES.map((s, i) => (
+          <img
+            key={s.src}
+            src={s.src}
+            alt=""
+            className={i === slide ? 'is-active' : ''}
+            style={{ objectPosition: s.pos }}
+            {...(i === 0 ? { fetchpriority: 'high' } : { loading: 'lazy' })}
+          />
+        ))}
+        <span className="lp-hero-scrim" />
+      </div>
 
-        <div className="lp-hero-visual lp-in" style={{ animationDelay: '200ms' }}>
-          <div className="lp-arch">
-            <img src={IMG.hero} alt="Soft, glowing skin makeup look" {...{ fetchpriority: 'high' }} />
-          </div>
-          <div className="lp-hero-ring" aria-hidden>
-            <svg viewBox="0 0 120 120">
-              <defs>
-                <path id="lp-circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
-              </defs>
-              <text>
-                <textPath href="#lp-circle">LUXURY BEAUTY · ON DEMAND · JUVI · </textPath>
-              </text>
-            </svg>
-            <span>✦</span>
-          </div>
-          <div className="lp-float lp-float-a">
-            <span className="lp-float-icon">
-              <IoSparklesOutline aria-hidden />
-            </span>
-            <span>
-              <strong>8 specialities</strong>
-              <small>Bridal to skin & facials</small>
-            </span>
-          </div>
-          <div className="lp-float lp-float-b">
-            <span className="lp-float-icon">
-              <IoPlayCircleOutline aria-hidden />
-            </span>
-            <span>
-              <strong>See before you book</strong>
-              <small>Reels & portfolios</small>
-            </span>
-          </div>
+      <div className="lp-container lp-hero-inner">
+        <p className="lp-hero-kicker lp-in" style={{ animationDelay: '60ms' }}>
+          <span className="lp-dot" /> Now live across North-East India
+        </p>
+        <h1 className="lp-hero-title lp-in" style={{ animationDelay: '140ms' }}>
+          The North-East’s top <mark>makeup artists</mark>, at your doorstep.
+        </h1>
+        <p className="lp-hero-sub lp-in" style={{ animationDelay: '220ms' }}>
+          Bridal, party, hair, nails and skin — see real work, pick a live slot, and get ready at home or in the
+          studio.
+        </p>
+        <div className="lp-hero-ctas lp-in" style={{ animationDelay: '300ms' }}>
+          <Link to="/login" className="lp-btn lp-btn-pink">
+            Book an artist <IoArrowForward aria-hidden />
+          </Link>
+          <a href="/app" className="lp-btn lp-btn-white">
+            <IoPhonePortraitOutline aria-hidden /> Download the app
+          </a>
+          <Link to="/partner" className="lp-btn lp-btn-glass">
+            Join as an artist
+          </Link>
         </div>
+        <div className="lp-hero-dots lp-in" style={{ animationDelay: '380ms' }}>
+          {HERO_SLIDES.map((s, i) => (
+            <button
+              key={s.label}
+              type="button"
+              className={i === slide ? 'is-active' : ''}
+              onClick={() => setSlide(i)}
+              aria-label={`Show ${s.label}`}
+              aria-pressed={i === slide}
+            >
+              <span>{s.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Round "What are you looking for?" picker overlapping the hero (Urban
+// Company style) — the fastest path from landing to a category.
+function ServicePicker() {
+  return (
+    <div className="lp-container lp-picker-wrap">
+      <Reveal className="lp-picker">
+        <p className="lp-picker-title">What are you looking for?</p>
+        <div className="lp-picker-row">
+          {HOME_CATEGORY_CARDS.map((c) => (
+            <Link key={c.title} to="/login" className="lp-picker-item" aria-label={`Book ${c.title}`}>
+              <span className="lp-picker-img">
+                <img src={c.image} alt="" loading="lazy" />
+              </span>
+              <span className="lp-picker-label">{c.title}</span>
+            </Link>
+          ))}
+        </div>
+      </Reveal>
+    </div>
+  );
+}
+
+
+// "At a glance" band (the marketing stats strip competitors lead with).
+// Only facts the product can stand behind — no invented download counts.
+function AtAGlance() {
+  const stats = [
+    { value: '8', label: 'Beauty specialities', note: 'Bridal to skin & facials' },
+    { value: `${CITIES.length}+`, label: 'North-East cities', note: CITIES.slice(0, 3).join(' · ') + ' …' },
+    { value: '2', label: 'Ways to get ready', note: 'At home or in the studio' },
+    { value: `${fullRefundHours}h`, label: 'Full-refund window', note: 'Cancel early, pay nothing' },
+  ];
+  return (
+    <section className="lp-glance" aria-label="JUVI at a glance">
+      <div className="lp-container lp-glance-grid">
+        {stats.map((s, i) => (
+          <Reveal key={s.label} delay={i * 70} className="lp-glance-item">
+            <strong>{s.value}</strong>
+            <span>{s.label}</span>
+            <small>{s.note}</small>
+          </Reveal>
+        ))}
       </div>
     </section>
   );
@@ -557,16 +604,16 @@ function WhyJuvi() {
 function MeetAnnalia() {
   return (
     <section className="lp-annalia" id="annalia">
-      <div className="lp-annalia-bg" aria-hidden>
-        ANNALIA
-      </div>
       <div className="lp-container lp-annalia-grid">
         <Reveal className="lp-annalia-visual">
           <div className="lp-annalia-arch" aria-hidden />
           <img src={IMG.annalia} alt="Annalia Zhimomi holding a makeup brush" loading="lazy" />
-          <span className="lp-signature" aria-hidden>
-            Annalia
-          </span>
+          <div className="lp-annalia-caption">
+            <span className="lp-signature" aria-hidden>
+              Annalia
+            </span>
+            <span className="lp-annalia-role">Makeup artist · Dimapur, Nagaland</span>
+          </div>
           <span className="lp-sparkle lp-an-s1" aria-hidden>
             ✦
           </span>
@@ -600,12 +647,16 @@ function MeetAnnalia() {
               <span>years in makeup artistry</span>
             </div>
             <div>
-              <strong>Own</strong>
-              <span>makeup line, Annalia Beauty</span>
+              <strong className="lp-stat-icon">
+                <IoBagHandleOutline aria-hidden />
+              </strong>
+              <span>Her own makeup line, Annalia Beauty</span>
             </div>
             <div>
-              <strong>Pro</strong>
-              <span>bridal makeup & hair classes</span>
+              <strong className="lp-stat-icon">
+                <IoRibbonOutline aria-hidden />
+              </strong>
+              <span>Pro bridal makeup & hair classes</span>
             </div>
           </Reveal>
 
@@ -633,9 +684,43 @@ function MeetAnnalia() {
   );
 }
 
-// Swipeable best-seller row in annalia.beauty's style. Prices are left to
-// the shop (they change with sales); each card opens the product page.
+// Live price, stock and cart variant for each product, read in the visitor's
+// browser from the shop's public product feed (Shopify allows cross-site
+// reads). Never stale; if the feed can't be reached the cards simply show
+// without prices and link to the product page.
+type LiveProduct = { price: number; compareAt: number | null; available: boolean; variantId: number };
+
+function useShopLive() {
+  const [live, setLive] = useState<Record<string, LiveProduct>>({});
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(`${SHOP}/products.json?limit=250`, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data: { products?: { handle: string; variants?: { id: number; price: string; compare_at_price: string | null; available: boolean }[] }[] }) => {
+        const map: Record<string, LiveProduct> = {};
+        for (const p of data.products ?? []) {
+          const v = p.variants?.[0];
+          if (!v) continue;
+          const price = Number(v.price);
+          const compareAt = v.compare_at_price ? Number(v.compare_at_price) : null;
+          map[p.handle] = { price, compareAt: compareAt && compareAt > price ? compareAt : null, available: v.available, variantId: v.id };
+        }
+        setLive(map);
+      })
+      .catch(() => {
+        /* offline or blocked: cards fall back to "Shop now" */
+      });
+    return () => ctrl.abort();
+  }, []);
+  return live;
+}
+
+const inr = (n: number) => `₹${n.toLocaleString('en-IN', { maximumFractionDigits: n % 1 ? 2 : 0 })}`;
+
+// Swipeable best-seller row in annalia.beauty's style, with live prices and
+// "Add to cart" (Shopify cart link: adds the item and opens the shop's cart).
 function BestSellers() {
+  const live = useShopLive();
   const rail = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false, progress: 0 });
 
@@ -668,18 +753,39 @@ function BestSellers() {
         </div>
       </Reveal>
       <div className="lp-bs-rail" ref={rail} onScroll={update}>
-        {BEST_SELLERS.map((p) => (
-          <External key={p.handle} href={`${SHOP}/products/${p.handle}`} className="lp-bs-card" label={`${p.title} on annalia.beauty`}>
-            <span className="lp-bs-img">
-              <img src={p.image} alt={p.title} loading="lazy" />
-              <span className="lp-bs-cta">
-                <IoBagHandleOutline aria-hidden /> Shop now
-              </span>
-            </span>
-            <small>Annalia Beauty</small>
-            <strong>{p.title}</strong>
-          </External>
-        ))}
+        {BEST_SELLERS.map((p) => {
+          const l = live[p.handle];
+          const off = l?.compareAt ? Math.round((1 - l.price / l.compareAt) * 100) : 0;
+          const productUrl = `${SHOP}/products/${p.handle}`;
+          return (
+            <div key={p.handle} className="lp-bs-card">
+              <External href={productUrl} className="lp-bs-img" label={`${p.title} on annalia.beauty`}>
+                <img src={p.image} alt={p.title} loading="lazy" />
+                {off > 0 && <span className="lp-bs-badge">-{off}%</span>}
+                {l && !l.available && <span className="lp-bs-badge lp-bs-soldout">Sold out</span>}
+              </External>
+              <small>Annalia Beauty</small>
+              <External href={productUrl} className="lp-bs-name">
+                {p.title}
+              </External>
+              {l && (
+                <span className="lp-bs-price">
+                  {l.compareAt && <s>{inr(l.compareAt)}</s>}
+                  <b>{inr(l.price)}</b>
+                </span>
+              )}
+              {l?.available ? (
+                <External href={`${SHOP}/cart/${l.variantId}:1`} className="lp-bs-add" label={`Add ${p.title} to cart on annalia.beauty`}>
+                  <IoBagHandleOutline aria-hidden /> Add to cart
+                </External>
+              ) : (
+                <External href={productUrl} className="lp-bs-add lp-bs-add-ghost">
+                  {l ? 'View product' : 'Shop now'} <IoArrowForward aria-hidden />
+                </External>
+              )}
+            </div>
+          );
+        })}
       </div>
       <div className="lp-bs-progress" aria-hidden>
         <span style={{ width: `${Math.max(18, edge.progress * 100)}%` }} />
@@ -879,12 +985,13 @@ function ForArtists() {
   );
 }
 
-function Faq() {
+export type FaqItem = { q: string; a: string };
+export function Faq({ items = FAQ, id = 'faq', eyebrow = 'FAQ' }: { items?: FaqItem[]; id?: string; eyebrow?: string }) {
   return (
-    <section className="lp-section lp-faq-section" id="faq">
+    <section className="lp-section lp-faq-section" id={id}>
       <div className="lp-container lp-faq-grid">
         <SectionHead
-          eyebrow="FAQ"
+          eyebrow={eyebrow}
           title={
             <>
               Questions, <em>answered.</em>
@@ -901,7 +1008,7 @@ function Faq() {
           }
         />
         <div className="lp-faq">
-          {FAQ.map((f, i) => (
+          {items.map((f, i) => (
             <Reveal key={f.q} delay={i * 40}>
               <details className="lp-faq-item" open={i === 0}>
                 <summary>
@@ -996,7 +1103,7 @@ function FinalCta() {
           </h2>
           <p className="lp-sub">Sign in with your phone number and book your first artist today.</p>
           <div className="lp-hero-ctas lp-center">
-            <Link to="/login" className="lp-btn lp-btn-dark">
+            <Link to="/login" className="lp-btn lp-btn-pink">
               Get started <IoArrowForward aria-hidden />
             </Link>
           </div>
@@ -1020,25 +1127,27 @@ function Footer() {
           <div className="lp-footer-cols">
             <div>
               <h4>Explore</h4>
-              <a href="#services">Services</a>
-              <a href="#how">How it works</a>
-              <a href="#app">The app</a>
-              <a href="#faq">FAQ</a>
+              <Link to="/services">Services</Link>
+              <Link to="/services#how">How it works</Link>
+              <Link to="/#app">The app</Link>
+              <Link to="/faq">FAQ</Link>
               <Link to="/login">Sign in</Link>
             </div>
             <div>
               <h4>Annalia</h4>
-              <a href="#annalia">Meet Annalia</a>
+              <Link to="/about#annalia">Meet Annalia</Link>
               <External href={ANNALIA_CLASS_URL}>Pro classes</External>
               <External href={SHOP}>Annalia Beauty shop</External>
               <External href={`${SHOP}/collections/newly-launched`}>New launches</External>
             </div>
             <div>
               <h4>Company</h4>
-              <a href="#artists">For artists</a>
-              <a href="#contact">Contact</a>
-              <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
-              <Link to="/legal">Terms & privacy</Link>
+              <Link to="/about">About JUVI</Link>
+              <Link to="/for-artists">For artists</Link>
+              <Link to="/contact">Contact</Link>
+              <Link to="/privacy">Privacy policy</Link>
+              <Link to="/terms">Terms of service</Link>
+              <Link to="/refund-policy">Cancellation & refunds</Link>
             </div>
           </div>
         </div>
@@ -1061,7 +1170,7 @@ function Footer() {
             Designed & developed by{' '}
             <External href="https://innspiremedia.com">Innspire Media</External>
           </span>
-          <a href="#top" className="lp-to-top">
+          <a href="#" className="lp-to-top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
             Back to top <IoArrowUp aria-hidden />
           </a>
         </div>
@@ -1077,31 +1186,55 @@ function MobileBar({ show }: { show: boolean }) {
       <a href={`mailto:${SUPPORT_EMAIL}`} className="lp-mobilebar-icon" aria-label="Email JUVI" tabIndex={show ? 0 : -1}>
         <IoMailOutline />
       </a>
-      <Link to="/login" className="lp-btn lp-btn-dark lp-btn-block" tabIndex={show ? 0 : -1}>
+      <Link to="/login" className="lp-btn lp-btn-pink lp-btn-block" tabIndex={show ? 0 : -1}>
         Book an artist <IoArrowForward aria-hidden />
       </Link>
     </div>
   );
 }
 
-export default function LandingPage() {
-  useReveal();
+// Shared shell for the landing page and the public pages: header, footer,
+// mobile booking bar, scroll-reveal, page title, scroll to top or #hash.
+export function MarketingLayout({ title, children }: { title: string; children: ReactNode }) {
+  const { pathname, hash } = useLocation();
+  useReveal(pathname);
   const y = useScrollY();
   useEffect(() => {
-    document.title = 'JUVI — Luxury Beauty on Demand';
-  }, []);
+    document.title = title;
+  }, [title]);
+  useEffect(() => {
+    if (hash) {
+      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (el) {
+        requestAnimationFrame(() => el.scrollIntoView({ block: 'start' }));
+        return;
+      }
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
 
   const nearBottom = typeof document !== 'undefined' && y + window.innerHeight > document.documentElement.scrollHeight - 400;
 
   return (
     <div className="lp">
-      <a className="lp-skip" href="#services">
+      <a className="lp-skip" href="#main">
         Skip to content
       </a>
       <Header scrolled={y > 40} />
-      <main>
+      <main id="main">{children}</main>
+      <Footer />
+      <MobileBar show={y > 640 && !nearBottom} />
+    </div>
+  );
+}
+
+export default function LandingPage() {
+  return (
+    <MarketingLayout title="JUVI — Luxury Beauty on Demand"><>
         <Hero />
+        <ServicePicker />
         <CityMarquee />
+        <AtAGlance />
         <Services />
         <HowItWorks />
         <WhyJuvi />
@@ -1112,9 +1245,13 @@ export default function LandingPage() {
         <Faq />
         <Contact />
         <FinalCta />
-      </main>
-      <Footer />
-      <MobileBar show={y > 640 && !nearBottom} />
-    </div>
+      </>
+    </MarketingLayout>
   );
 }
+
+// Shared with the public pages (MarketingPages.tsx).
+export {
+  IMG, SUPPORT_EMAIL, SHOP, ANNALIA_CLASS_URL, CITIES, STEPS, ARTIST_FEATURES, FAQ,
+  Reveal, External, SectionHead, StoreButtons, HowItWorks, MeetAnnalia, Contact, FinalCta, AtAGlance,
+};

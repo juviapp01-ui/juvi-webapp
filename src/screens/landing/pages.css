@@ -1,0 +1,399 @@
+/* Public pages (MarketingPages.tsx). Uses the tokens and components from
+   landing.css (scoped under .lp). */
+
+.lp-page-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: calc(-1 * var(--nav-h));
+  padding: calc(var(--nav-h) + 72px) 0 88px;
+  color: #fff;
+  background:
+    radial-gradient(60% 120% at 100% 0%, rgba(228, 64, 122, 0.28), transparent 60%),
+    linear-gradient(160deg, #3a2426 0%, var(--wine) 55%, #1a1112 100%);
+}
+.lp-page-hero-img {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 46%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  z-index: -2;
+}
+.lp-page-hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #2b1c1d 0%, #2b1c1d 50%, rgba(43, 28, 29, 0.55) 72%, rgba(43, 28, 29, 0.15) 100%);
+}
+.lp-page-hero-inner {
+  position: relative;
+}
+.lp-crumbs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  font-family: var(--label);
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+}
+.lp-crumbs a {
+  color: rgba(255, 255, 255, 0.85);
+}
+.lp-crumbs a:hover {
+  color: var(--pink-soft);
+}
+.lp-page-title {
+  max-width: 760px;
+  margin: 0 0 18px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.lp-page-title mark {
+  background: none;
+  color: var(--pink-soft);
+}
+.lp-page-sub {
+  max-width: 580px;
+  margin: 0 0 30px;
+  font-size: 17.5px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.8);
+}
+.lp-section-tight {
+  padding: 72px 0;
+}
+.lp-gap {
+  height: 96px;
+}
+.lp-page-note {
+  margin: 32px 0 0;
+  font-family: var(--label);
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.lp-page-note-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 96px;
+}
+.lp-page-note a {
+  color: var(--pink);
+  font-weight: 600;
+}
+
+/* Services page cards */
+.lp-svc-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.lp-svc-link {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+.lp-svc-link:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 30px 50px -30px rgba(136, 73, 82, 0.4);
+}
+.lp-svc-img {
+  aspect-ratio: 4 / 3.4;
+  overflow: hidden;
+  background: var(--sand);
+}
+.lp-svc-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease);
+}
+.lp-svc-link:hover .lp-svc-img img {
+  transform: scale(1.06);
+}
+.lp-svc-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 20px 22px;
+  flex: 1;
+}
+.lp-svc-body strong {
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.lp-svc-body > span:not(.lp-svc-cta) {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  flex: 1;
+}
+.lp-svc-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-family: var(--label);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pink);
+}
+
+/* Card grid used by For artists / About / Contact */
+.lp-why-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+.lp-why-card {
+  padding: 28px 24px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.lp-why-card .lp-step-icon {
+  margin-bottom: 20px;
+}
+.lp-why-card h3 {
+  margin: 0 0 8px;
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 700;
+}
+.lp-why-card p {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.lp-feature-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+.lp-contact-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.lp-about-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 64px;
+  margin-bottom: 64px;
+}
+.lp-about-copy p {
+  margin: 0 0 18px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+/* Plans */
+.lp-plans-section {
+  background: var(--sand-low);
+  border-block: 1px solid var(--line);
+}
+.lp-plans {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+.lp-plan {
+  position: relative;
+  padding: 32px 28px;
+  border-radius: 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.lp-plan.is-featured {
+  border: 2px solid var(--pink);
+  box-shadow: 0 30px 60px -36px rgba(228, 64, 122, 0.55);
+}
+.lp-plan-tag {
+  position: absolute;
+  top: -13px;
+  left: 28px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: #fff;
+  font-family: var(--label);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.lp-plan h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+}
+.lp-plan-price {
+  margin: 4px 0 20px;
+  font-family: var(--label);
+  font-size: 14px;
+  color: var(--muted);
+}
+.lp-plan ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.lp-plan li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.lp-plan li svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--pink);
+  font-size: 18px;
+}
+.lp-plans-cta {
+  margin-top: 40px;
+}
+
+/* Legal pages */
+.lp-legal {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 56px;
+  align-items: start;
+}
+.lp-legal-nav {
+  position: sticky;
+  top: calc(var(--nav-h) + 24px);
+  display: grid;
+  gap: 4px;
+}
+.lp-legal-nav a {
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-family: var(--label);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.lp-legal-nav a:hover,
+.lp-legal-nav a[aria-current='page'] {
+  background: var(--sand-low);
+  color: var(--pink);
+}
+.lp-legal-body {
+  max-width: 760px;
+}
+.lp-legal-body h2 {
+  margin: 36px 0 12px;
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 700;
+}
+.lp-legal-body section:first-of-type h2 {
+  margin-top: 0;
+}
+.lp-legal-body p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+.lp-legal-intro {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--sand-low);
+  border: 1px solid var(--line);
+}
+.lp-legal-contact {
+  margin-top: 40px !important;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.lp-legal-contact a {
+  color: var(--pink);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .lp-svc-grid,
+  .lp-why-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .lp-page-hero {
+    padding: calc(var(--nav-h) + 48px) 0 64px;
+  }
+  .lp-page-hero-img {
+    width: 100%;
+    opacity: 0.35;
+  }
+  .lp-page-hero-scrim {
+    background: linear-gradient(0deg, #2b1c1d 10%, rgba(43, 28, 29, 0.7) 100%);
+  }
+  .lp-about-grid,
+  .lp-legal,
+  .lp-contact-cards,
+  .lp-plans {
+    grid-template-columns: 1fr;
+  }
+  .lp-about-grid {
+    gap: 8px;
+  }
+  .lp-feature-grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .lp-legal-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .lp-gap {
+    height: 64px;
+  }
+}
+@media (max-width: 600px) {
+  .lp-svc-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .lp-svc-body {
+    padding: 14px 14px 16px;
+  }
+  .lp-svc-body strong {
+    font-size: 16px;
+  }
+  .lp-svc-body > span:not(.lp-svc-cta) {
+    font-size: 13px;
+  }
+  .lp-why-grid {
+    grid-template-columns: 1fr;
+  }
+  .lp-page-hero .lp-hero-ctas .lp-btn {
+    flex: 1 1 100%;
+  }
+  .lp-section-tight {
+    padding: 56px 0;
+  }
+}

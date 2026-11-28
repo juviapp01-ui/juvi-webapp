@@ -10,6 +10,20 @@ import { AppColumn, CustomerTabsLayout } from '@/layouts/AppShell';
 import MissingEnvScreen from '@/screens/stubs/MissingEnvScreen';
 import NotFoundScreen from '@/screens/stubs/NotFoundScreen';
 import LandingPage from '@/screens/landing/LandingPage';
+import AppRedirect from '@/screens/landing/AppRedirect';
+// Public marketing pages: no backend needed, so they render before the
+// sign-in guards and the .env check, for everyone.
+const loadMarketing = () => import('@/screens/landing/MarketingPages');
+const MARKETING_PAGES: Record<string, ReturnType<typeof lazy>> = {
+  '/services': lazy(() => loadMarketing().then((m) => ({ default: m.ServicesPage }))),
+  '/for-artists': lazy(() => loadMarketing().then((m) => ({ default: m.ForArtistsPage }))),
+  '/about': lazy(() => loadMarketing().then((m) => ({ default: m.AboutPage }))),
+  '/contact': lazy(() => loadMarketing().then((m) => ({ default: m.ContactPage }))),
+  '/faq': lazy(() => loadMarketing().then((m) => ({ default: m.FaqPage }))),
+  '/privacy': lazy(() => loadMarketing().then((m) => ({ default: m.PrivacyPage }))),
+  '/terms': lazy(() => loadMarketing().then((m) => ({ default: m.TermsPage }))),
+  '/refund-policy': lazy(() => loadMarketing().then((m) => ({ default: m.RefundPolicyPage }))),
+};
 import PhoneLoginScreen from '@/screens/auth/PhoneLoginScreen';
 import PhoneOtpVerifyScreen from '@/screens/auth/PhoneOtpVerifyScreen';
 import ProfileSetupScreen from '@/screens/auth/ProfileSetupScreen';
@@ -176,6 +190,15 @@ export default function App() {
   // needs no backend, so it also shows while .env is incomplete (a stale
   // saved sign-in would otherwise land on the setup screen).
   if (location.pathname === '/' && (!isAuthenticated || missingEnv().length > 0)) return <LandingPage />;
+  if (location.pathname === '/app') return <AppRedirect />;
+  const MarketingPage = MARKETING_PAGES[location.pathname.replace(/\/+$/, '') || '/'];
+  if (MarketingPage) {
+    return (
+      <Suspense fallback={<div style={{ minHeight: '100vh', background: '#fff8f5' }} />}>
+        <MarketingPage />
+      </Suspense>
+    );
+  }
 
   const missing = missingEnv();
   if (missing.length > 0) {
