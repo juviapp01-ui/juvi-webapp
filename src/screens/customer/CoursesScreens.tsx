@@ -2,7 +2,10 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { sheet, cx } from '@/lib/rn';
 import { Badge, BackHeader, Button, EmptyState, HScroll, Icon, type IconName, Img, Pressable, PressableScale, SkeletonLoader, Text, View } from '@/components/ui';
-import { PaymentStub } from '@/components/ui/PaymentStub';
+import { useQueryClient } from '@tanstack/react-query';
+import { CheckoutPanel } from '@/components/payment/Checkout';
+import { coursesApi } from '@/api';
+import { startPaytmCheckout } from '@/lib/paytmCheckout';
 import { useAllCourses, useCourse, useCourseProgress, useCoursesByCategory, useDebounce, useEnrollFreeCourse } from '@/hooks';
 import { useUIStore } from '@/store/uiStore';
 import { formatDuration, formatPrice } from '@/utils/format';
@@ -371,7 +374,25 @@ export function CourseDetailScreen() {
 export function CoursePaymentScreen() {
   const { courseId = '' } = useParams();
   const { data: course } = useCourse(courseId);
-  return <PaymentStub title="Checkout" amount={course?.price} what={course ? `Course: ${course.title}` : 'Course'} />;
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  return (
+    <CheckoutPanel
+      title="Checkout"
+      amount={course?.price}
+      what={course ? `Course: ${course.title}` : 'Course'}
+      start={async () => {
+        const { data } = await coursesApi.purchase(courseId);
+        // Free or already owned: nothing to pay.
+        if (data.free || data.alreadyPurchased) {
+          await qc.invalidateQueries({ queryKey: ['course', courseId] });
+          navigate(`/courses/${courseId}`, { replace: true });
+          return;
+        }
+        startPaytmCheckout(data, { kind: 'course', courseId });
+      }}
+    />
+  );
 }
 
 const styles = sheet({

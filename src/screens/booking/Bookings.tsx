@@ -4,9 +4,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { sheet, cx } from '@/lib/rn';
 import { Badge, Icon, Pressable, PressableScale, Text, View } from '@/components/ui';
 import { Card, InfoRow, PrimaryButton, QueryState, Screen, SectionLabel, Segmented, TextField } from '@/components/ui/kit';
-import { PaymentStub } from '@/components/ui/PaymentStub';
+import { CheckoutPanel } from '@/components/payment/Checkout';
+import { startPaytmCheckout } from '@/lib/paytmCheckout';
 import { SlotPicker } from '@/components/booking/SlotPicker';
-import { bookingsApi, reviewsApi } from '@/api';
+import { bookingsApi, paymentsApi, reviewsApi } from '@/api';
 import { useActiveOtp, useBookingAction, useBookings } from '@/hooks';
 import { useUIStore } from '@/store/uiStore';
 import {
@@ -186,10 +187,14 @@ export function BookingPaymentScreen() {
   const { data: booking } = useBooking(id);
   const stage = new URLSearchParams(window.location.search).get('stage') === 'FINAL' ? 'FINAL' : 'ADVANCE';
   return (
-    <PaymentStub
+    <CheckoutPanel
       title="Payment"
       amount={booking ? (stage === 'FINAL' ? booking.remainingAmount : booking.advanceAmount) : undefined}
       what={booking ? `${stage === 'FINAL' ? 'Remaining balance' : 'Advance'} · ${booking.serviceTitle}` : 'Booking payment'}
+      start={async () => {
+        const { data } = await paymentsApi.createOrder(id);
+        startPaytmCheckout(data, { kind: 'booking', bookingId: id, stage: (data.paymentType as 'ADVANCE' | 'FINAL') || stage });
+      }}
     />
   );
 }

@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { sheet, cx } from '@/lib/rn';
 import { Icon, Img, Pressable, PressableScale, Text, View } from '@/components/ui';
 import { Card, InfoRow, PrimaryButton, QueryState, Screen, SectionLabel, Segmented, TextField } from '@/components/ui/kit';
 import { PaymentStub } from '@/components/ui/PaymentStub';
 import { SlotPicker } from '@/components/booking/SlotPicker';
 import { bookingsApi } from '@/api';
-import { useArtist } from '@/hooks';
+import { useArtist, useCreateBooking } from '@/hooks';
+import { ENV } from '@/config/env';
+import { useUIStore } from '@/store/uiStore';
 import { ADVANCE_PAYMENT_PERCENTAGE } from '@/config/constants';
 import { addressLine, savedAddresses, type SavedAddress } from '@/utils/addresses';
 import { formatPrice } from '@/utils/format';
@@ -86,6 +88,9 @@ export function SlotPickerScreen() {
 // ─── 2. Confirm (location, address, pricing) ─────────────────────────────────
 export function BookingConfirmScreen() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const showToast = useUIStore((s) => s.showToast);
+  const createBooking = useCreateBooking();
   const sel = useSelection();
   const { data: pricing, isLoading: pricingLoading, error: pricingError, refetch: refetchPricing } = useQuery({
     queryKey: ['booking-pricing'],
@@ -126,11 +131,42 @@ export function BookingConfirmScreen() {
           <PrimaryButton
             title={pricingReady ? `Pay Advance ${formatPrice(advanceAmount)}` : 'Loading prices…'}
             disabled={!!reason}
-            onPress={() =>
-              navigate(`/book/pay?${query(sel.artistId, sel.serviceIds, sel.start)}&amount=${advanceAmount}`, {
-                state: { address: where === 'home' ? addressLine(addr) : sel.artist?.studioAddress, notes },
-              })
-            }
+            loading={createBooking.isPending}
+            onPress={() => {
+              // Payments off: the placeholder pay step, nothing is created.
+              if (!ENV.WEB_PAYMENTS) {
+                navigate(`/book/pay?${query(sel.artistId, sel.serviceIds, sel.start)}&amount=${advanceAmount}`, {
+                  state: { address: where === 'home' ? addressLine(addr) : sel.artist?.studioAddress, notes },
+                });
+                return;
+              }
+              // Payments on: create the booking exactly as the app does, then
+              // pay its advance. The server prices it; the slot is held 30 min.
+              createBooking.mutate(
+                {
+                  artistId: sel.artistId,
+                  serviceIds: sel.serviceIds,
+                  startTime: sel.start!,
+                  bookingType: 'STANDARD',
+                  locationType: where === 'home' ? 'HOME' : 'STUDIO',
+                  customerAddress: where === 'home' ? addressLine(addr) : undefined,
+                  notes: notes.trim() || undefined,
+                  isMultiDay: false,
+                },
+                {
+                  onSuccess: (res) => navigate(`/bookings/${res.data.id}/pay?stage=ADVANCE`, { replace: true }),
+                  onError: (e) => {
+                    if ((e as { response?: { status?: number } })?.response?.status === 409) {
+                      qc.invalidateQueries({ queryKey: ['slots', sel.artistId] });
+                      showToast('That time was just taken — please pick another time.', 'error');
+                      navigate(`/book?${query(sel.artistId, sel.serviceIds)}`, { replace: true });
+                      return;
+                    }
+                    showToast(getErrorMessage(e, 'Could not create the booking. Please try again.'), 'error');
+                  },
+                }
+              );
+            }}
           />
         </>
       }
@@ -220,6 +256,8 @@ export function BookingConfirmScreen() {
 export function BookingPayScreen() {
   const [params] = useSearchParams();
   const amount = Number(params.get('amount')) || undefined;
+  // Only reached with payments off (with them on, Confirm creates the booking
+  // and goes to /bookings/:id/pay).
   return <PaymentStub title="Payment" amount={amount} what="Booking advance" />;
 }
 

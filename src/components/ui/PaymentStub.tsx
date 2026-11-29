@@ -6,7 +6,7 @@ import { Icon } from './Icon';
 import { Text, View } from './primitives';
 
 // ─── PAYMENT PLACEHOLDER ─────────────────────────────────────────────────────
-// Paytm is not wired up on the website yet: the web checkout needs a return
+// Shown while VITE_WEB_PAYMENTS is off (the default). The web checkout needs a return
 // page on the site's domain, the domain allowed in the Paytm dashboard, and a
 // backend change to create orders for the web (see README → Payments).
 // Every flow reaches this screen at the pay step, so nothing is charged and

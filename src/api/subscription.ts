@@ -40,7 +40,7 @@ export interface ConfirmSubscriptionResponse extends Omit<Partial<SubscriptionSt
 export const subscriptionApi = {
   current: () => api.get<{ success: boolean } & SubscriptionState>('/subscription'),
   plans: () => api.get<{ success: boolean; plans: { tier: string; price: number; portfolioMax: number }[] }>('/subscription-plans'),
-  subscribe: (tier: SubscriptionTier) => api.post<SubscribeResponse>('/subscription/subscribe', { tier }),
+  subscribe: (tier: SubscriptionTier) => api.post<SubscribeResponse>('/subscription/subscribe', { tier, platform: 'WEB' }),
   // Called after the Paytm sheet returns, and polled — status is re-checked
   // against Paytm on every call, not trusted from the client, and repeat
   // calls for the same order are safe (see confirmSubscription's own

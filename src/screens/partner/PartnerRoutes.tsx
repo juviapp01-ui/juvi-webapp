@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
 import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 import { Page } from '@/components/ui/Page';
-import { PaymentStub } from '@/components/ui/PaymentStub';
+import { CheckoutPanel } from '@/components/payment/Checkout';
+import { subscriptionApi } from '@/api';
+import { startPaytmCheckout } from '@/lib/paytmCheckout';
+import type { SubscriptionTier } from '@/types';
 import { PartnerTabsLayout } from '@/layouts/AppShell';
 import { useNewArtistBookings, useUnreadNotifications } from '@/hooks';
 import { useAuthStore } from '@/store/authStore';
@@ -30,7 +33,18 @@ function Tabs() {
 function SubscriptionPay() {
   const [params] = useSearchParams();
   const tier = params.get('tier') ?? '';
-  return <PaymentStub title="Subscription" amount={Number(params.get('amount')) || undefined} what={`JUVI ${tier.charAt(0).toUpperCase()}${tier.slice(1)} · monthly`} />;
+  return (
+    <CheckoutPanel
+      title="Subscription"
+      amount={Number(params.get('amount')) || undefined}
+      what={`JUVI ${tier.charAt(0).toUpperCase()}${tier.slice(1)} · monthly`}
+      start={async () => {
+        // The backend prices the plan; the amount in the link is display only.
+        const { data } = await subscriptionApi.subscribe(tier as SubscriptionTier);
+        startPaytmCheckout(data, { kind: 'subscription', tier });
+      }}
+    />
+  );
 }
 
 export default function PartnerRoutes() {

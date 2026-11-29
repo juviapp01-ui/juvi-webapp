@@ -80,6 +80,7 @@ const SettingsScreen = named(loadSettings, 'SettingsScreen');
 const loadChat = () => import('@/screens/chat/Chat');
 const ChatListScreen = named(loadChat, 'ChatListScreen');
 const ChatRoomScreen = named(loadChat, 'ChatRoomScreen');
+const PaymentReturnScreen = named(() => import('@/screens/payment/PaymentReturnScreen'), 'PaymentReturnScreen');
 const LessonPlayerScreen = lazy(() => import('@/screens/customer/LessonPlayerScreen'));
 const PartnerRoutes = lazy(() => import('@/screens/partner/PartnerRoutes'));
 
@@ -283,6 +284,8 @@ export default function App() {
             <Route path="/settings/blocked" element={signedIn('Blocked accounts', <BlockedAccountsScreen />)} />
             <Route path="/settings/delete-account" element={signedIn('Delete account', <DeleteAccountScreen />)} />
             <Route path="/help" element={signedIn('Help & support', <HelpSupportScreen />)} />
+            {/* Back from Paytm (any signed-in user: customer or artist). */}
+            <Route path="/payment/return" element={signedIn('Payment', <PaymentReturnScreen />)} />
             <Route path="/legal" element={<Page title="Terms & privacy"><LegalScreen /></Page>} />
 
             {/* Partner area */}

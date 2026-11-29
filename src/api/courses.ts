@@ -146,7 +146,8 @@ export const coursesApi = {
   },
   // Same response shape as the existing booking payment initiation
   // (paymentsApi.createOrder) — see PaymentScreen.tsx for how it's consumed.
-  purchase: (id: string) => api.post<CreateOrderResponse>(`/courses/${id}/purchase`),
+  purchase: (id: string) =>
+    api.post<CreateOrderResponse & { free?: boolean; alreadyPurchased?: boolean }>(`/courses/${id}/purchase`, { platform: 'WEB' }),
   getLesson: async (courseId: string, lessonId: string) => {
     const res = await api.get<any>(`/courses/${courseId}/lessons/${lessonId}`);
     // This endpoint 403s outright for an unpurchased course (see

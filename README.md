@@ -45,7 +45,8 @@ Names only — the values are yours and `.env` is never committed.
 | `VITE_FIREBASE_APP_ID` | yes | 〃 |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | no | 〃 |
 | `VITE_GOOGLE_MAPS_KEY` | no | Only to name the browser's location on Home ("Dimapur"); without it the header says "Near You" |
-| `VITE_PAYTM_ENV` | no | Not used yet — payments are stubbed (see below) |
+| `VITE_PAYTM_ENV` | no | Not used by the checkout (the backend's answer names the Paytm host) |
+| `VITE_WEB_PAYMENTS` | no | `true` turns website payments on — read Payments first. Off when unset |
 | `VITE_APP_STORE_URL` | no | Overrides the landing page App Store link (defaults to the live JUVI listing) |
 | `VITE_PLAY_STORE_URL` | no | 〃 for Android |
 
@@ -87,19 +88,60 @@ headless browsers usually get an image challenge. For local runs only, set
 `appVerificationDisabledForTesting`, which skips reCAPTCHA for test numbers
 (real numbers stop working). It is ignored in production builds.
 
-## Payments (stubbed)
+## Payments (built, OFF by default)
 
-Paytm is **stubbed** on the website: booking advance, remaining balance,
-course purchase and subscription upgrade all go up to the pay step and then
-show a clearly-labelled "PAYMENT PLACEHOLDER" with the pay button disabled.
-Because of that the website does **not create bookings** — a booking only
-exists once its advance is paid. Cancelling (with the refund request),
-rescheduling and everything after payment work for bookings made in the app.
+The website's Paytm checkout is built but switched **off**. While
+`VITE_WEB_PAYMENTS` is unset (or anything but `true`), every pay step —
+booking advance, remaining balance, course, subscription — shows the
+clearly-labelled "PAYMENT PLACEHOLDER", nothing is charged, and the site
+**doesn't create bookings** (a booking only exists once its advance is
+paid; bookings made in the app can be cancelled, rescheduled etc. here).
 
-To switch payments on, the backend needs a web flow (a return/callback page
-for the site and an endpoint that accepts it), and the site's domain must be
-allowed in the Paytm dashboard. Then `PaymentStub` is replaced with Paytm's
-JS checkout.
+**How it works when on** (same merchant and same hosted page as the app):
+
+1. The site asks the backend for an order with `platform: "WEB"`
+   (`POST /payments/create-order`, `POST /courses/:id/purchase`,
+   `POST /subscription/subscribe`). The backend prices it, signs it with the
+   merchant key (which never leaves the server) and answers `mid`,
+   `orderId`, `txnToken` and `checkoutHost`.
+2. The site posts `mid`, `orderId` and `txnToken` to
+   `https://<checkoutHost>/theia/api/v1/showPaymentPage` in a full-page
+   redirect. `checkoutHost` must come from the backend and be one of Paytm's
+   two hosts (`secure.paytmpayments.com`, `securestage.paytmpayments.com`),
+   otherwise the site refuses to continue. No Paytm key or MID is in the site.
+3. After paying, Paytm returns the customer to the backend's web return
+   route, which redirects to `/payment/return?orderId=…` on the site.
+4. `/payment/return` asks the backend: bookings → `POST /payments/verify`,
+   then polls `GET /payments/status/:bookingId`; courses → polls the course
+   until it shows as bought; subscriptions → `POST /subscription/confirm`.
+   It never trusts the URL itself.
+
+With payments on, Checkout creates the booking (`POST /bookings`, same
+fields as the app) and then opens its pay step.
+
+**Switch-on order** — don't skip ahead, or customers pay and land on the
+app's "return to the JUVI app" page:
+
+1. **Backend** (separate change, already designed): accept `platform` on the
+   three order endpoints, store it (additive migration: a `platform` column
+   on `payments` and `course_purchases`, `lastPaymentPlatform` on
+   `artist_subscriptions`), use a separate callback for web orders
+   (`PAYMENT_RETURN_URL_WEB` → a new `/payments/paytm/web-return` route that
+   settles via Paytm's order status and redirects only to `WEB_APP_URL`),
+   and mark web order ids `JUVI_A_W_…`, `JUVI_F_W_…`, `JUVI_C_W_…`,
+   `SUB-W-…` (the type stays first, so the webhook's `JUVI_C_` routing keeps
+   working). Leave `PAYMENT_RETURN_URL` unchanged — the app depends on it.
+   Fix first: late payments reviving expired bookings, and duplicate orders.
+2. **Paytm dashboard**: confirm the website name for web (often the same as
+   the app's), that per-order callback URLs are allowed, and allow the
+   backend's HTTPS host and the site's domain.
+3. **Admin**: show the App / Web column on Payments.
+4. **Staging test**: build the site with `VITE_WEB_PAYMENTS=true` against a
+   backend on Paytm staging; pay a booking advance, a final payment, a
+   course and a subscription; check webhook, reconcile, admin and a refund;
+   re-test the app's checkout.
+5. **Production**: set `VITE_WEB_PAYMENTS=true` in Vercel (Production) and
+   redeploy. To turn it off again, remove it and redeploy.
 
 ## Not the same as the app
 
