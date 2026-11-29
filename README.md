@@ -154,6 +154,35 @@ app's "return to the JUVI app" page:
   there's no address list on the backend).
 - No push notifications; the notification settings control the app's alerts.
 
+## Left out for now
+
+**Push notifications.** The website shows notifications in its own list,
+but doesn't send browser push alerts. To add them:
+
+- Firebase Cloud Messaging for the web: a Web Push certificate (VAPID key)
+  from Firebase console → Project settings → Cloud Messaging, as a new
+  `VITE_FIREBASE_VAPID_KEY` setting, and a service worker file
+  (`firebase-messaging-sw.js`) in `public/`.
+- A permission prompt the customer chooses to open (never on page load).
+- **Backend:** today it stores Expo push tokens from the app
+  (`POST /users/me/push-token`) and sends through Expo. Browser tokens are
+  FCM tokens: the backend would need to store them as a separate kind of
+  token and send them with `firebase-admin` messaging, honouring the same
+  notification preferences.
+- iPhones only allow web push for sites added to the Home Screen (iOS 16.4
+  or newer).
+
+**Studio map.** The app lets artists drop a pin on a map for their studio;
+the website uses "Use my current location" instead. To add the map:
+
+- A Google Maps JavaScript API key in `VITE_GOOGLE_MAPS_KEY`, restricted to
+  the site's domain (HTTP referrers), with the Maps JavaScript API (and
+  Places, for address search) enabled and billing on the Google Cloud
+  project. A free OpenStreetMap/Leaflet map is an alternative with no key.
+- A map-and-pin component on the Studio & location step and on Edit
+  studio. **No backend change**: it already accepts `latitude` and
+  `longitude`.
+
 ## Search engines and sharing
 
 - Public pages (`/`, `/services`, `/for-artists`, `/about`, `/contact`,
