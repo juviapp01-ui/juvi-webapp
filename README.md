@@ -46,6 +46,7 @@ Names only — the values are yours and `.env` is never committed.
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | no | 〃 |
 | `VITE_GOOGLE_MAPS_KEY` | no | Only to name the browser's location on Home ("Dimapur"); without it the header says "Near You" |
 | `VITE_PAYTM_ENV` | no | Not used by the checkout (the backend's answer names the Paytm host) |
+| `VITE_SITE_URL` | no | The public address, e.g. `https://www.example.com` — used for canonical links, share previews, `robots.txt` and `sitemap.xml`. On Vercel it falls back to the project's production domain; elsewhere, without it, links stay relative and no sitemap is built |
 | `VITE_WEB_PAYMENTS` | no | `true` turns website payments on — read Payments first. Off when unset |
 | `VITE_APP_STORE_URL` | no | Overrides the landing page App Store link (defaults to the live JUVI listing) |
 | `VITE_PLAY_STORE_URL` | no | 〃 for Android |
@@ -152,6 +153,20 @@ app's "return to the JUVI app" page:
 - Saved addresses live in this browser (the app keeps them on the phone —
   there's no address list on the backend).
 - No push notifications; the notification settings control the app's alerts.
+
+## Search engines and sharing
+
+- Public pages (`/`, `/services`, `/for-artists`, `/about`, `/contact`,
+  `/faq`, `/privacy`, `/terms`, `/refund-policy`) each set their own title,
+  description, canonical link and Open Graph / Twitter tags. The list lives
+  in `src/content/publicPages.ts`.
+- Signed-in app pages are `noindex, nofollow`.
+- The build writes `robots.txt` (signed-in areas disallowed) and
+  `sitemap.xml` (public pages only, needs the site address — see
+  `VITE_SITE_URL`).
+- Icons: `favicon.ico` (16/32/48), `favicon-16.png`, `favicon-32.png`,
+  `apple-touch-icon.png` (180), and `icons/` for `manifest.webmanifest`
+  (192, 512 and a maskable 512). Made from `assets/images/logo.png`.
 
 ## Deploying (Vercel)
 

@@ -18,6 +18,7 @@ const RAW = {
   VITE_PAYTM_ENV: clean(import.meta.env.VITE_PAYTM_ENV),
   VITE_APP_STORE_URL: clean(import.meta.env.VITE_APP_STORE_URL),
   VITE_WEB_PAYMENTS: clean(import.meta.env.VITE_WEB_PAYMENTS),
+  VITE_SITE_URL: clean(import.meta.env.VITE_SITE_URL),
   VITE_PLAY_STORE_URL: clean(import.meta.env.VITE_PLAY_STORE_URL),
 };
 const read = (key: keyof typeof RAW): string => RAW[key];
@@ -39,6 +40,9 @@ export const ENV = {
   // Website payments (Paytm). OFF unless the build sets VITE_WEB_PAYMENTS=true —
   // the backend's web return route must exist first (README → Payments).
   WEB_PAYMENTS: read('VITE_WEB_PAYMENTS') === 'true',
+  // Public address used for canonical links and share previews, e.g.
+  // https://www.example.com. Optional: without it, the address in use.
+  SITE_URL: read('VITE_SITE_URL').replace(/\/+$/, ''),
   // Landing page store buttons (public links); override in .env if needed.
   APP_STORE_URL: read('VITE_APP_STORE_URL') || 'https://apps.apple.com/app/juvi/id6787046486',
   PLAY_STORE_URL: read('VITE_PLAY_STORE_URL') || 'https://play.google.com/store/apps/details?id=com.juvi.app',

@@ -1,13 +1,15 @@
 import { Component, useEffect, type ErrorInfo, type ReactNode } from 'react';
 import { sheet } from '@/lib/rn';
+import { applyPageMeta } from '@/lib/seo';
 import { Button } from './index';
 import { Icon } from './Icon';
 import { Text, View } from './primitives';
 
-// Sets the browser tab title for a page: "Home · JUVI".
+// Sets the browser tab title for a signed-in app page ("Home · JUVI") and
+// marks it noindex — these pages need an account (see lib/seo.ts).
 export function useTitle(title?: string) {
   useEffect(() => {
-    document.title = title ? `${title} · JUVI` : 'JUVI — Luxury Beauty on Demand';
+    applyPageMeta({ title: title ? `${title} · JUVI` : 'JUVI — Luxury Beauty on Demand', path: window.location.pathname, noindex: true });
   }, [title]);
 }
 

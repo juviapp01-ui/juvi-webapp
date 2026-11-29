@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { applyPublicPageMeta } from '@/lib/seo';
 import { Link, useLocation } from 'react-router-dom';
 import {
   IoAdd,
@@ -1214,8 +1215,9 @@ export function MarketingLayout({ title, children }: { title: string; children: 
   useReveal(pathname);
   const y = useScrollY();
   useEffect(() => {
-    document.title = title;
-  }, [title]);
+    // Title, description, canonical and share tags from content/publicPages.ts.
+    applyPublicPageMeta(pathname, title);
+  }, [title, pathname]);
   useEffect(() => {
     if (hash) {
       const el = document.getElementById(decodeURIComponent(hash.slice(1)));
