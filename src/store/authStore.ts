@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { ENV } from '@/config/env';
 import { Role, User } from '@/types';
 import { persist, Keys } from '@/utils/storage';
+import { isWebImage } from '@/utils/image';
 
 // Web version of the app's auth store (frontend/src/store/authStore.ts).
 // localStorage is synchronous, so the state is read once at load — no
@@ -12,6 +13,12 @@ const rememberRole = (user: User | null) => {
   if (user?.role) persist.set(Keys.LAST_ROLE, user.role);
 };
 
+// A photo the browser can't load (a phone-local file path saved by the app)
+// is dropped from the copy kept here, so screens show the placeholder. The
+// server copy is untouched; Edit Profile only sends a photo if one is set.
+const forWeb = (user: User | null): User | null =>
+  user && user.profileImage && !isWebImage(user.profileImage) ? { ...user, profileImage: undefined } : user;
+
 const usable = (t: string | null) => !!t && t !== 'undefined' && t !== 'null';
 
 const initial = () => {
@@ -20,7 +27,7 @@ const initial = () => {
   // Signed in while a refresh token exists — an expired access token is
   // renewed on the first request.
   if (!usable(access) && !usable(refresh)) return { user: null, isAuthenticated: false };
-  return { user: persist.get<User>(Keys.USER), isAuthenticated: true };
+  return { user: forWeb(persist.get<User>(Keys.USER)), isAuthenticated: true };
 };
 
 interface AuthState {
@@ -34,14 +41,16 @@ interface AuthState {
 
 export const useAuthStore = create<AuthState>((set, get) => ({
   ...initial(),
-  setSession: (tokens, user) => {
+  setSession: (tokens, rawUser) => {
+    const user = forWeb(rawUser);
     persist.set(Keys.ACCESS_TOKEN, tokens.accessToken);
     persist.set(Keys.REFRESH_TOKEN, tokens.refreshToken);
     if (user) persist.set(Keys.USER, user);
     rememberRole(user);
     set({ user, isAuthenticated: !!user });
   },
-  setUser: (user) => {
+  setUser: (rawUser) => {
+    const user = forWeb(rawUser) as User;
     persist.set(Keys.USER, user);
     rememberRole(user);
     set({ user, isAuthenticated: true });

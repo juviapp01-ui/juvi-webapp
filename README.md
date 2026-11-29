@@ -78,6 +78,15 @@ location, my reels with upload, reviews with replies, subscription,
 analytics). Signed-in customers who aren't artists see their artist
 application here (status, then four onboarding steps).
 
+## Testing sign-in locally
+
+Firebase test phone numbers (Firebase console → Authentication → Sign-in
+method → Phone → test numbers) still hit reCAPTCHA in a browser, and
+headless browsers usually get an image challenge. For local runs only, set
+`VITE_FIREBASE_TEST_MODE=true`: the site then uses Firebase's
+`appVerificationDisabledForTesting`, which skips reCAPTCHA for test numbers
+(real numbers stop working). It is ignored in production builds.
+
 ## Payments (stubbed)
 
 Paytm is **stubbed** on the website: booking advance, remaining balance,

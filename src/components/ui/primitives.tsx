@@ -1,3 +1,4 @@
+import { isWebImage } from '@/utils/image';
 import React, { forwardRef, type CSSProperties, type ReactNode } from 'react';
 import { expandFlex } from '@/lib/rn';
 
@@ -137,7 +138,7 @@ export function Img({
   position?: string;
   lazy?: boolean;
 }) {
-  if (!src) return <div style={{ ...style, backgroundColor: (style?.backgroundColor as string) ?? '#efe6e2' }} />;
+  if (!isWebImage(src)) return <div style={{ ...style, backgroundColor: (style?.backgroundColor as string) ?? '#efe6e2' }} />;
   return (
     <img
       src={src}

@@ -33,6 +33,13 @@ function firebaseAuth(): Auth {
     });
     auth = getAuth(app);
     auth.useDeviceLanguage();
+    // Local testing only: Firebase's own switch for its fictional test phone
+    // numbers (Firebase console → Authentication → Phone → test numbers).
+    // It skips reCAPTCHA, and real numbers stop working while it's on. Never
+    // part of a production build — import.meta.env.DEV is false there.
+    if (import.meta.env.DEV && import.meta.env.VITE_FIREBASE_TEST_MODE === 'true') {
+      auth.settings.appVerificationDisabledForTesting = true;
+    }
   }
   return auth;
 }

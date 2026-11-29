@@ -120,7 +120,7 @@ export default function ArtistDetailScreen() {
               <Text style={styles.nameText}>{artist.name}</Text>
               <PressableScale scaleTo={0.97} onPress={() => navigate(`/artist/${artistId}/reviews`)} style={styles.ratingRow} ariaLabel={`Rated ${artist.rating}, ${artist.reviewCount} reviews`}>
                 <StarRating value={artist.rating} />
-                <Text style={styles.ratingLinkText}>({artist.reviewCount} Reviews)</Text>
+                <Text style={styles.ratingLinkText}>({artist.reviewCount} {artist.reviewCount === 1 ? 'Review' : 'Reviews'})</Text>
               </PressableScale>
             </View>
             <View style={styles.headerRight}>
@@ -177,7 +177,11 @@ export default function ArtistDetailScreen() {
                 })}
               </HScroll>
             )}
-            <PortfolioGrid items={visiblePortfolio} />
+            {visiblePortfolio.length ? (
+              <PortfolioGrid items={visiblePortfolio} />
+            ) : (
+              <Text style={styles.bioText}>No portfolio photos yet.</Text>
+            )}
           </View>
 
           <Text style={styles.sectionHeader}>

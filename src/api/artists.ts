@@ -89,6 +89,8 @@ function normalizeArtistDetail(raw: any): any {
     email: item.email || item.user?.email,
     phone: item.phone || item.user?.phone,
     photoUrl: item.user?.profileImage,
+    // The single-artist endpoint calls it totalReviews (lists say reviewCount).
+    reviewCount: item.reviewCount ?? item.totalReviews ?? 0,
     portfolio,
     services: Array.isArray(item.services) ? item.services.map((s: any) => ({
       ...s,

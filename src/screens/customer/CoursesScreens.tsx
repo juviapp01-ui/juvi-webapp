@@ -300,6 +300,14 @@ export function CourseDetailScreen() {
         )}
 
         <Text style={styles.sectionTitle}>Lessons</Text>
+        {course.lessons.length === 0 && (
+          // The server only lists lessons to buyers; everyone else gets the count.
+          <Text style={styles.detailDescription}>
+            {course.lessonCount
+              ? `${course.lessonCount} lesson${course.lessonCount === 1 ? '' : 's'}${course.purchased ? '' : ' — buy the course to unlock them.'}`
+              : 'Lessons are coming soon.'}
+          </Text>
+        )}
         <View style={{ gap: 10 }}>
           {course.lessons.map((lesson, index) => {
             // A real purchase row is needed to open any lesson, free or paid.

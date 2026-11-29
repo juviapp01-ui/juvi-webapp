@@ -1,6 +1,25 @@
 // Every value comes from .env (see .env.example) — nothing is hardcoded here,
 // so the website never ships a key someone didn't deliberately configure.
-const read = (key: string): string => (import.meta.env[key] as string | undefined)?.trim() ?? '';
+//
+// Each setting is named in full (import.meta.env.VITE_X), never looked up by a
+// variable name: a dynamic lookup makes Vite put EVERY VITE_* variable into
+// the site's JavaScript — on Vercel that included the automatic
+// VITE_VERCEL_* ones (git author name and login, repo, deployment ids).
+const clean = (v: string | undefined): string => v?.trim() ?? '';
+const RAW = {
+  VITE_API_URL: clean(import.meta.env.VITE_API_URL),
+  VITE_WS_URL: clean(import.meta.env.VITE_WS_URL),
+  VITE_FIREBASE_API_KEY: clean(import.meta.env.VITE_FIREBASE_API_KEY),
+  VITE_FIREBASE_AUTH_DOMAIN: clean(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
+  VITE_FIREBASE_PROJECT_ID: clean(import.meta.env.VITE_FIREBASE_PROJECT_ID),
+  VITE_FIREBASE_APP_ID: clean(import.meta.env.VITE_FIREBASE_APP_ID),
+  VITE_FIREBASE_MESSAGING_SENDER_ID: clean(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID),
+  VITE_GOOGLE_MAPS_KEY: clean(import.meta.env.VITE_GOOGLE_MAPS_KEY),
+  VITE_PAYTM_ENV: clean(import.meta.env.VITE_PAYTM_ENV),
+  VITE_APP_STORE_URL: clean(import.meta.env.VITE_APP_STORE_URL),
+  VITE_PLAY_STORE_URL: clean(import.meta.env.VITE_PLAY_STORE_URL),
+};
+const read = (key: keyof typeof RAW): string => RAW[key];
 
 export const ENV = {
   API_URL: read('VITE_API_URL').replace(/\/+$/, ''),

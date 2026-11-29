@@ -6,3 +6,10 @@ export function getSizedImageUri(uri: string | undefined | null, width: number):
 export function getSizedImageUri(uri: string | undefined | null, _width: number): string | undefined {
   return uri ?? undefined;
 }
+
+// Whether a browser can load this image address. Some stored photos are a
+// phone's own file path (file:///data/user/0/…) saved by the app, which a
+// browser refuses ("Not allowed to load local resource") — treat those as
+// no photo so the usual placeholder shows instead of a broken image.
+export const isWebImage = (url: string | null | undefined): url is string =>
+  !!url && /^(https?:|data:image\/|blob:|\/)/i.test(url.trim());
