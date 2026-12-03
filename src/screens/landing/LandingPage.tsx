@@ -70,6 +70,8 @@ const CITIES = ['Dimapur', 'Kohima', 'Guwahati', 'Shillong', 'Imphal'];
 
 const NAV = [
   { to: '/services', label: 'Services' },
+  { to: '/beauty-artists', label: 'Artists' },
+  { to: '/learn', label: 'Courses' },
   { to: '/for-artists', label: 'For artists' },
   { to: '/#shop', label: 'Shop' },
   { to: '/#app', label: 'App' },
@@ -1143,6 +1145,8 @@ function Footer() {
             <div>
               <h4>Explore</h4>
               <Link to="/services">Services</Link>
+              <Link to="/beauty-artists">Find an artist</Link>
+              <Link to="/learn">Makeup courses</Link>
               <Link to="/services#how">How it works</Link>
               <Link to="/#app">The app</Link>
               <Link to="/faq">FAQ</Link>
@@ -1210,14 +1214,16 @@ function MobileBar({ show }: { show: boolean }) {
 
 // Shared shell for the landing page and the public pages: header, footer,
 // mobile booking bar, scroll-reveal, page title, scroll to top or #hash.
-export function MarketingLayout({ title, children }: { title: string; children: ReactNode }) {
+// customMeta: the page sets its own title/description/structured data
+// (public artist and course pages) — the layout must not overwrite it.
+export function MarketingLayout({ title, children, customMeta }: { title: string; children: ReactNode; customMeta?: boolean }) {
   const { pathname, hash } = useLocation();
   useReveal(pathname);
   const y = useScrollY();
   useEffect(() => {
     // Title, description, canonical and share tags from content/publicPages.ts.
-    applyPublicPageMeta(pathname, title);
-  }, [title, pathname]);
+    if (!customMeta) applyPublicPageMeta(pathname, title);
+  }, [title, pathname, customMeta]);
   useEffect(() => {
     if (hash) {
       const el = document.getElementById(decodeURIComponent(hash.slice(1)));

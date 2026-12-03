@@ -45,7 +45,7 @@ import './pages.css';
 // Copy sticks to what the product does (README, constants, legal text).
 
 // ─── Shared page header ─────────────────────────────────────────────────────
-function PageHero({
+export function PageHero({
   eyebrow,
   title,
   sub,

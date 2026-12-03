@@ -10,7 +10,10 @@ export default function NotFoundScreen() {
     <View style={styles.safe}>
       <Img src={LOGO} fit="contain" lazy={false} alt="JUVI" style={{ width: 96, height: 96, margin: '0 auto 20px' }} />
       <Text style={styles.code}>404</Text>
-      <Text style={styles.title}>This page doesn't exist</Text>
+      {/* The page's one heading. The route wraps this in <Page>, which marks it noindex. */}
+      <h1 style={{ margin: 0 }}>
+        <Text style={styles.title}>This page doesn't exist</Text>
+      </h1>
       <Text style={styles.message}>The link may be old or mistyped.</Text>
       <View style={{ width: 200, alignSelf: 'center' }}>
         <Button title="Go to JUVI" onPress={() => navigate('/', { replace: true })} />

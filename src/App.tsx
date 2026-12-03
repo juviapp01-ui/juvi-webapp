@@ -23,6 +23,19 @@ const MARKETING_PAGES: Record<string, ReturnType<typeof lazy>> = {
   '/privacy': lazy(() => loadMarketing().then((m) => ({ default: m.PrivacyPage }))),
   '/terms': lazy(() => loadMarketing().then((m) => ({ default: m.TermsPage }))),
   '/refund-policy': lazy(() => loadMarketing().then((m) => ({ default: m.RefundPolicyPage }))),
+  '/beauty-artists': lazy(() => loadPublicCatalog().then((m) => ({ default: m.PublicArtistsPage }))),
+  '/learn': lazy(() => loadPublicCatalog().then((m) => ({ default: m.PublicCoursesPage }))),
+};
+// Public artist and course pages (read-only, for visitors and search engines).
+const loadPublicCatalog = () => import('@/screens/public/PublicCatalog');
+const PublicArtistPage = lazy(() => loadPublicCatalog().then((m) => ({ default: m.PublicArtistPage })));
+const PublicCoursePage = lazy(() => loadPublicCatalog().then((m) => ({ default: m.PublicCoursePage })));
+const publicDetail = (pathname: string) => {
+  const artist = pathname.match(/^\/beauty-artists\/([^/]+)\/?$/);
+  if (artist) return <PublicArtistPage artistId={decodeURIComponent(artist[1])} />;
+  const course = pathname.match(/^\/learn\/([^/]+)\/?$/);
+  if (course) return <PublicCoursePage courseId={decodeURIComponent(course[1])} />;
+  return null;
 };
 import PhoneLoginScreen from '@/screens/auth/PhoneLoginScreen';
 import PhoneOtpVerifyScreen from '@/screens/auth/PhoneOtpVerifyScreen';
@@ -192,11 +205,12 @@ export default function App() {
   // saved sign-in would otherwise land on the setup screen).
   if (location.pathname === '/' && (!isAuthenticated || missingEnv().length > 0)) return <LandingPage />;
   if (location.pathname === '/app') return <AppRedirect />;
-  const MarketingPage = MARKETING_PAGES[location.pathname.replace(/\/+$/, '') || '/'];
-  if (MarketingPage) {
+  const MarketingPage: (typeof MARKETING_PAGES)[string] | undefined = MARKETING_PAGES[location.pathname.replace(/\/+$/, '') || '/'];
+  const detail = MarketingPage === undefined ? publicDetail(location.pathname) : null;
+  if (MarketingPage !== undefined || detail) {
     return (
       <Suspense fallback={<div style={{ minHeight: '100vh', background: '#fff8f5' }} />}>
-        <MarketingPage />
+        {MarketingPage !== undefined ? <MarketingPage /> : detail}
       </Suspense>
     );
   }

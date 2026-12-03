@@ -185,17 +185,36 @@ the website uses "Use my current location" instead. To add the map:
 
 ## Search engines and sharing
 
-- Public pages (`/`, `/services`, `/for-artists`, `/about`, `/contact`,
-  `/faq`, `/privacy`, `/terms`, `/refund-policy`) each set their own title,
-  description, canonical link and Open Graph / Twitter tags. The list lives
-  in `src/content/publicPages.ts`.
-- Signed-in app pages are `noindex, nofollow`.
-- The build writes `robots.txt` (signed-in areas disallowed) and
-  `sitemap.xml` (public pages only, needs the site address — see
-  `VITE_SITE_URL`).
+- **Public pages** — `/`, `/beauty-artists`, `/learn`, `/services`,
+  `/for-artists`, `/about`, `/contact`, `/faq`, `/privacy`, `/terms`,
+  `/refund-policy` (list: `src/content/publicPages.ts`) — each have their own
+  title, description, canonical link and Open Graph / Twitter tags.
+  `/beauty-artists/:id` and `/learn/:id` are public, read-only artist and
+  course pages built from the public API, with titles and descriptions from
+  the artist's or course's own data. Booking and buying stay in the app.
+- **Structured data** (`src/content/structuredData.ts`): Organization +
+  WebSite on Home, Course on course pages, Person with their services on
+  artist pages. No ratings or reviews.
+- **noindex** on every signed-in page, sign-in, payments and the 404 page.
+- **Build** (`npm run build`):
+  1. `prebuild` — `scripts/generate-sitemap.mjs` writes `public/sitemap.xml`
+     (public pages + every artist and course from `VITE_API_URL`) and
+     `public/robots.txt` (signed-in areas disallowed). If the API can't be
+     reached it lists the public pages only; it never fails the build.
+  2. TypeScript check and the normal Vite build.
+  3. `prerender` — the public pages are built for Node
+     (`src/prerender/entry.tsx`) and rendered to real HTML
+     (`scripts/prerender.mjs`): `dist/index.html` and
+     `dist/<page>/index.html`, each with its own head tags. The plain app
+     shell goes to `dist/spa.html`, which `vercel.json` serves for every
+     other path. A page that fails to render falls back to the shell; the
+     build still succeeds. Artist and course detail pages are not
+     prerendered (they render in the browser).
+- Canonical host: `VITE_SITE_URL`, default `https://juvi.annalia.beauty`.
 - Icons: `favicon.ico` (16/32/48), `favicon-16.png`, `favicon-32.png`,
   `apple-touch-icon.png` (180), and `icons/` for `manifest.webmanifest`
-  (192, 512 and a maskable 512). Made from `assets/images/logo.png`.
+  (192, 512, maskable 512), made from `assets/images/logo.png`. Share image:
+  `assets/images/og-juvi.jpg` (1200×630).
 
 ## Deploying (Vercel)
 

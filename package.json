@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "prebuild": "node scripts/generate-sitemap.mjs",
+    "build": "tsc --noEmit -p tsconfig.json && vite build && npm run prerender",
+    "prerender": "vite build --ssr src/prerender/entry.tsx --outDir .prerender --emptyOutDir && node scripts/prerender.mjs",
+    "sitemap": "node scripts/generate-sitemap.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "preview": "vite preview"
   },
