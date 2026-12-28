@@ -10,6 +10,7 @@ import { formatPrice } from '@/utils/format';
 import { getErrorMessage } from '@/utils/errors';
 import { istDayjs } from '@/utils/ist';
 import { transactionStatusInfo } from '@/utils/transactionStatus';
+import { duesBannerText, owedToJuviFrom } from '@/utils/cashWallet';
 import { isValidIfsc, isValidUpi } from '@/utils/validation';
 import type { Transaction, WalletSummary } from '@/types';
 
@@ -58,6 +59,10 @@ export function WalletScreen() {
   const balance = summary?.available ?? 0;
   const hasOpenRequest = summary?.hasOpenRequest ?? false;
   const items = (txs?.items ?? []) as Transaction[];
+  // Cash bookings: collected in hand, and — only when the balance is
+  // negative — what the artist owes JUVI.
+  const cashCollected = summary?.cashCollected ?? 0;
+  const duesText = duesBannerText(owedToJuviFrom(summary), formatPrice);
 
   const onWithdraw = () => {
     if (!summary?.bankDetails && !summary?.upiId) return showToast('Add a bank account or UPI ID before requesting a withdrawal', 'error');
@@ -82,6 +87,13 @@ export function WalletScreen() {
             </Pressable>
           </View>
 
+          {duesText && (
+            <View style={styles.duesBanner}>
+              <Icon name="alert-circle-outline" size={18} color="#8A4B00" />
+              <Text style={styles.duesText}>{duesText}</Text>
+            </View>
+          )}
+
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 6 }}>
             <Card style={{ flex: 1, marginBottom: 0 }}>
               <Text style={styles.statLabel}>TOTAL EARNED</Text>
@@ -96,6 +108,8 @@ export function WalletScreen() {
             <Card>
               <InfoRow label="Clients paid" value={formatPrice(summary.gross)} />
               <InfoRow label="JUVI commission" value={`-${formatPrice(summary.commission)}`} />
+              {/* Already in the artist's hands, so not part of the balance. */}
+              {cashCollected > 0 && <InfoRow label="Cash collected" value={`-${formatPrice(cashCollected)}`} />}
               <InfoRow label="Your earnings" value={formatPrice(summary.total)} strong />
             </Card>
           )}
@@ -310,6 +324,8 @@ const styles = sheet({
   title: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 30, color: '#1e1b18' },
   sub: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 13, color: '#857374', lineHeight: 19 },
   balanceCard: { backgroundColor: '#350B22', borderRadius: 24, padding: 24, gap: 6, marginBottom: 14 },
+  duesBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFF4E0', borderColor: '#F2D9A8', borderWidth: 1, borderRadius: 16, paddingLeft: 14, paddingRight: 14, paddingTop: 12, paddingBottom: 12, marginBottom: 14 },
+  duesText: { flex: 1, fontFamily: 'Inter_600SemiBold', fontSize: 13, color: '#8A4B00' },
   balanceLabel: { fontFamily: 'Inter_600SemiBold', fontSize: 11, letterSpacing: 1.5, color: 'rgba(255,255,255,0.7)' },
   balance: { fontFamily: 'PlayfairDisplay_700Bold', fontSize: 40, color: '#FFFFFF' },
   balanceSub: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 13, color: 'rgba(255,255,255,0.75)' },

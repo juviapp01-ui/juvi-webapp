@@ -207,6 +207,11 @@ export interface Booking {
   // What the artist is actually paid for this booking, as the backend
   // computed it. Absent only on older/stub shapes.
   artistPayout?: number | null;
+  // Final payment received in cash by the artist (0 when paid online). The
+  // wallet credits artistPayout minus this — the artist already has the cash.
+  cashCollectedAmount?: number;
+  cashCollectedAt?: string | null;
+  cashRecordedByRole?: 'ARTIST' | 'ADMIN' | null;
   address?: string;
   // Where the booking happens, once the address has been resolved on a map.
   // Absent when it never was, in which case the app falls back to the text.
@@ -286,6 +291,13 @@ export interface WalletSummary {
   commission: number;
   earningsCount: number;
   avgRate: number;
+  // Final payments taken in cash (already with the artist). Additive fields
+  // from the cash/dues feature: absent on an older server.
+  cashCollected?: number;
+  // The running balance (can be negative) and, when it is, what the artist
+  // owes JUVI — taken from their next earnings.
+  balance?: number;
+  owedToJuvi?: number;
   bankDetails: {
     accountName: string; accountNumber: string; ifsc: string;
     // Looked up from the IFSC when saved.

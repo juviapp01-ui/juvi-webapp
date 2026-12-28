@@ -147,7 +147,14 @@ export function BookingDetailScreen() {
               <InfoRow label="Total Service Cost" value={formatPrice(booking.totalAmount)} />
               {!!booking.discountAmount && <InfoRow label={booking.discountLabel || 'Discount'} value={`− ${formatPrice(booking.discountAmount)}`} />}
               <InfoRow label="Advance Payment" value={booking.advancePaid ? `${formatPrice(booking.advanceAmount)} · Paid` : `${formatPrice(booking.advanceAmount)} · Not paid`} />
-              <InfoRow label="Remaining" value={booking.finalPaid ? `${formatPrice(booking.remainingAmount)} · Paid` : formatPrice(booking.remainingAmount)} />
+              <InfoRow
+                label="Remaining"
+                value={
+                  booking.finalPaid
+                    ? `${formatPrice(booking.remainingAmount)} · ${(booking.cashCollectedAmount ?? 0) > 0 ? 'Paid in cash' : 'Paid'}`
+                    : formatPrice(booking.remainingAmount)
+                }
+              />
               {booking.payments?.some((p) => p.paymentType === 'REFUND' || p.status === 'REFUNDED') && <InfoRow label="Refund" value="Processing" />}
             </Card>
 

@@ -214,6 +214,13 @@ export const bookingsApi = {
     };
     return res as { data: ActiveOtp };
   },
+  // The customer paid the remaining amount in cash to the artist. Refused
+  // while an online final payment might still go through; repeat calls are
+  // safe (the server records it once).
+  recordFinalCash: (id: string) =>
+    api.patch<{ success: boolean; alreadyRecorded?: boolean; message?: string; booking: { status: string; cashCollectedAmount: number; walletCredit: number } }>(
+      `/bookings/${id}/final-cash`
+    ),
   complete: async (id: string, otp: string) => {
     const res = await api.patch<any>(`/bookings/${id}/complete`, { otp });
     res.data = normalizeBooking(res.data?.booking || res.data?.data || res.data);

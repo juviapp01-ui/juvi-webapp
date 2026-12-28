@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { sheet, cx } from '@/lib/rn';
 import { Badge, HScroll, Icon, Pressable, PressableScale, Text, View } from '@/components/ui';
 import { Card, InfoRow, PrimaryButton, QueryState, Screen, SectionLabel, TextField, kit } from '@/components/ui/kit';
@@ -18,6 +18,7 @@ import {
   canStartService,
 } from '@/constants/bookingStatus';
 import { formatPrice } from '@/utils/format';
+import { cashCreditSentence, cashWalletCredit } from '@/utils/cashWallet';
 import { getErrorMessage } from '@/utils/errors';
 import { formatIstDate, formatIstTime } from '@/utils/ist';
 import type { Booking, BookingStatus } from '@/types';
@@ -106,6 +107,19 @@ export function ArtistBookingDetailScreen() {
   const [otp, setOtp] = useState('');
   const [declining, setDeclining] = useState(false);
   const [declineReason, setDeclineReason] = useState('');
+  const recordCash = useMutation({
+    mutationFn: () => bookingsApi.recordFinalCash(id),
+    onSuccess: () => {
+      showToast('Cash payment recorded — booking complete', 'success');
+      qc.invalidateQueries({ queryKey: ['booking', id] });
+      qc.invalidateQueries({ queryKey: ['bookings'] });
+      qc.invalidateQueries({ queryKey: ['wallet'] });
+    },
+    onError: (e) => {
+      qc.invalidateQueries({ queryKey: ['booking', id] });
+      showToast(getErrorMessage(e, 'Could not record the cash payment. Please try again.'), 'error');
+    },
+  });
 
   const refresh = () => {
     qc.invalidateQueries({ queryKey: ['booking', id] });
@@ -130,6 +144,22 @@ export function ArtistBookingDetailScreen() {
   const isRequest = booking.status === BOOKING_STATUS.PENDING_ARTIST_APPROVAL;
   const canStart = canStartService(booking.status);
   const canComplete = canCompleteService(booking.status);
+  // Final payment received in cash: the artist already holds it, so the
+  // wallet gets their earning minus the cash. Negative means they owe JUVI
+  // the difference, taken from their next earnings.
+  const cashCollected = booking.cashCollectedAmount ?? 0;
+  const paidInCash = booking.finalPaid && cashCollected > 0;
+  const awaitingFinal = booking.status === BOOKING_STATUS.SERVICE_COMPLETED && !booking.finalPaid;
+  const confirmCash = () => {
+    const amount = booking.remainingAmount;
+    const credit = cashWalletCredit(earning, amount);
+    const lines = [
+      `Confirm you received ${formatPrice(amount)} in cash from ${booking.customerName || 'the client'}.`,
+      cashCreditSentence(credit, earning, amount, formatPrice),
+      'The client will be told. Only JUVI support can undo this.',
+    ].filter(Boolean);
+    if (window.confirm(lines.join('\n\n'))) recordCash.mutate();
+  };
 
   const sendCode = (stage: 'start' | 'complete') => {
     const m = stage === 'start' ? sendStartOtp : sendCompletionOtp;
@@ -184,7 +214,43 @@ export function ArtistBookingDetailScreen() {
           value={commission === null ? '—' : commission > 0 ? `-${formatPrice(commission)}` : formatPrice(0)}
         />
         <InfoRow label="Your Total Earning" value={earning === null ? '—' : formatPrice(earning)} strong />
+        {paidInCash && (
+          <>
+            <InfoRow label="Cash you collected" value={formatPrice(cashCollected)} />
+            {(() => {
+              const c = cashWalletCredit(earning, cashCollected);
+              return (
+                <InfoRow
+                  label={c !== null && c < 0 ? 'You owe JUVI' : 'Added to your wallet'}
+                  value={c === null ? '—' : formatPrice(Math.abs(c))}
+                  strong
+                />
+              );
+            })()}
+          </>
+        )}
       </Card>
+
+      {awaitingFinal && (
+        <Card style={{ backgroundColor: '#FFF8EB', borderColor: '#F5D9A8' }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon name="time-outline" size={18} color="#92400E" />
+            <Text style={{ ...styles.sub, fontFamily: 'Inter_600SemiBold', color: '#92400E' }}>Awaiting final payment</Text>
+          </View>
+          <Text style={{ ...styles.sub, marginTop: 6, marginBottom: 12 }}>
+            The client pays the remaining {formatPrice(booking.remainingAmount)} in the app. If they paid you in cash instead, record it here.
+          </Text>
+          <PrimaryButton title="Final payment received in cash" loading={recordCash.isPending} onPress={confirmCash} />
+        </Card>
+      )}
+      {paidInCash && (
+        <Card>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Icon name="checkmark-circle" size={18} color="#15803D" />
+            <Text style={{ ...styles.sub, fontFamily: 'Inter_600SemiBold', color: '#15803D' }}>Final payment received in cash</Text>
+          </View>
+        </Card>
+      )}
 
       {otpStage && (
         <Card style={{ backgroundColor: '#fbf2ed', borderColor: '#efd9dc' }}>
