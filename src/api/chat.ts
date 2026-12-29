@@ -1,8 +1,10 @@
 import { api } from './client';
-import { ChatMessage } from '@/types';
+import { ChatMessage, ChatMeta } from '@/types';
 
 export interface ChatHistory {
   success: boolean;
+  // Missing from servers older than direct chat: treat as RELAY.
+  chat?: ChatMeta;
   messages: ChatMessage[];
   pagination: { total: number; page: number; limit: number; pages: number };
 }

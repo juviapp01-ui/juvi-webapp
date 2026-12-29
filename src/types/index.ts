@@ -271,9 +271,30 @@ export interface ChatMessage {
   senderId: string;
   content: string;
   isRead: boolean;
-  // Written by a JUVI staff member rather than by me.
+  // Not written by me: a JUVI staff member, or (direct chat) a copy of what
+  // the other person wrote, or an automatic JUVI note.
   fromStaff: boolean;
   createdAt: string;
+  // Direct chat. fromPeerId: set on the other person's messages. notice: the
+  // automatic JUVI note under a message that wasn't sent. blocked: my message
+  // that was held back. Absent when direct chat is off.
+  fromPeerId?: string | null;
+  notice?: boolean;
+  blocked?: boolean;
+  senderName?: string;
+}
+
+// How the chat screen should look, sent with the history.
+//   RELAY: the user talks to the JUVI team (direct chat switched off).
+//   DIRECT: the user talks to the other person; canSend is false once the
+//   chat has closed or the booking was cancelled, with the reason to show.
+export interface ChatMeta {
+  mode: 'RELAY' | 'DIRECT';
+  canSend: boolean;
+  state: 'OPEN' | 'CLOSED' | 'READ_ONLY' | 'NOT_OPEN';
+  reason: string | null;
+  closesAt: string | null;
+  peerName: string | null;
 }
 
 export interface WalletSummary {

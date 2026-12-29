@@ -13,6 +13,9 @@ export function useChatSocket(bookingId: string) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isConnected, setIsConnected] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Changes on every refusal (chat closed, muted, too fast…), so the screen
+  // can react to the same error twice in a row.
+  const [errorEvent, setErrorEvent] = useState<{ message: string; code?: string; at: number } | null>(null);
 
   useEffect(() => {
     const token = persist.get<string>(Keys.ACCESS_TOKEN);
@@ -42,7 +45,11 @@ export function useChatSocket(bookingId: string) {
     socket.on('message:new', (msg: ChatMessage) => {
       setMessages((m) => (m.some((x) => x.id === msg.id) ? m : [...m, msg]));
     });
-    socket.on('chat:error', (e: { message?: string }) => setError(e?.message ?? 'Chat error'));
+    socket.on('chat:error', (e: { message?: string; code?: string }) => {
+      const message = e?.message ?? 'Chat error';
+      setError(message);
+      setErrorEvent({ message, code: e?.code, at: Date.now() });
+    });
 
     // Coming back to the tab: reconnect if the browser dropped the socket.
     const onVisible = () => {
@@ -60,5 +67,5 @@ export function useChatSocket(bookingId: string) {
     socketRef.current?.emit('message:send', { bookingId, content });
   };
 
-  return { messages, setMessages, isConnected, error, send };
+  return { messages, setMessages, isConnected, error, errorEvent, send };
 }

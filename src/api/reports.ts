@@ -13,6 +13,8 @@ export type ReportReason =
 export interface CreateReportPayload {
   reelId?: string;
   reportedUserId?: string;
+  // A chat message; the server works out who wrote it.
+  messageId?: string;
   reason: ReportReason;
   details?: string;
 }
