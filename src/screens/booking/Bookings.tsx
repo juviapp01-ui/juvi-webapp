@@ -22,6 +22,7 @@ import { refundFraction } from '@/utils/booking';
 import { refundOutstandingStages } from '@/utils/refund';
 import { formatPrice } from '@/utils/format';
 import { getErrorMessage } from '@/utils/errors';
+import { LEAD_TIME_MESSAGE, isLeadTimeError } from '@/utils/leadTime';
 import { formatIstDate, formatIstDateTime, formatIstTime } from '@/utils/ist';
 import type { Booking, BookingStatus } from '@/types';
 
@@ -295,6 +296,7 @@ export function RescheduleBookingScreen() {
   const showToast = useUIStore((s) => s.showToast);
   const { data: booking, isLoading, error } = useBooking(id);
   const { reschedule } = useBookingAction();
+  const qc = useQueryClient();
   const [start, setStart] = useState<string | null>(null);
 
   return (
@@ -315,7 +317,16 @@ export function RescheduleBookingScreen() {
                   showToast('Booking rescheduled', 'success');
                   navigate(`/bookings/${booking.id}`, { replace: true });
                 },
-                onError: (e) => showToast(getErrorMessage(e, 'Could not reschedule. Please try again.'), 'error'),
+                onError: (e) => {
+                  // 400 LEAD_TIME: now under 4 hours away — refresh the times, clear the pick.
+                  if (isLeadTimeError(e)) {
+                    qc.invalidateQueries({ queryKey: ['slots', booking.artistId] });
+                    setStart(null);
+                    showToast(getErrorMessage(e, LEAD_TIME_MESSAGE), 'error');
+                    return;
+                  }
+                  showToast(getErrorMessage(e, 'Could not reschedule. Please try again.'), 'error');
+                },
               }
             )
           }

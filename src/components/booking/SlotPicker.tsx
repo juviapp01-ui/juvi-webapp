@@ -4,11 +4,14 @@ import { EmptyState, HScroll, PressableScale, SkeletonLoader, Text, View } from 
 import { useAvailableDays, useSlots } from '@/hooks';
 import { getErrorMessage } from '@/utils/errors';
 import { formatIstTime, istDayjs, istToday } from '@/utils/ist';
+import { LEAD_TIME_NOTE, bookableSlots, isTooSoon, noticeAffectsDay } from '@/utils/leadTime';
 
 // Port of the app's TimeSlotPicker: a strip of the next 30 days (days with
 // no openings greyed out), then the open start times for the chosen day.
 // Both come from the server's live slot calculation (hours, blocked time,
-// other bookings), so nothing here decides availability.
+// other bookings), so nothing here decides availability — except that a
+// time slipping inside the minimum notice (utils/leadTime.ts) while the page
+// sits open is hidden before the next refresh.
 const DAYS = 30;
 
 export function SlotPicker({ artistId, durationMin, value, onChange }: { artistId: string; durationMin: number; value: string | null; onChange: (startIso: string | null) => void }) {
@@ -22,7 +25,22 @@ export function SlotPicker({ artistId, durationMin, value, onChange }: { artistI
     if (!date && days.length) setDate(days.find((d) => d.count > 0)?.date ?? days[0].date);
   }, [days, date]);
 
-  const { data: slots = [], isLoading: slotsLoading, error: slotsError } = useSlots(artistId, date ?? '', durationMin);
+  const { data: serverSlots, isLoading: slotsLoading, error: slotsError } = useSlots(artistId, date ?? '', durationMin);
+
+  // Re-check the notice once a minute.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const slots = useMemo(() => bookableSlots(serverSlots, now), [serverSlots, now]);
+  const showNotice = noticeAffectsDay(date, now);
+
+  // A picked time that is now under 4 hours away is no longer bookable.
+  useEffect(() => {
+    if (value && isTooSoon(value, now)) onChange(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value, now]);
 
   if (summary?.paused) {
     return (
@@ -68,12 +86,13 @@ export function SlotPicker({ artistId, durationMin, value, onChange }: { artistI
       )}
 
       <Text style={styles.label}>SELECT TIME</Text>
+      {showNotice && <Text style={styles.notice}>{LEAD_TIME_NOTE}</Text>}
       {!date || slotsLoading ? (
         <SkeletonLoader height={96} style={{ borderRadius: 16 }} />
       ) : slotsError ? (
         <EmptyState title="Couldn't load times" message={getErrorMessage(slotsError)} iconName="alert-circle-outline" iconColor="#C0392B" />
       ) : slots.length === 0 ? (
-        <Text style={styles.noSlots}>No openings on this day — pick another date.</Text>
+        <Text style={styles.noSlots}>{showNotice ? 'No more openings on this day with 4 hours notice — pick another date.' : 'No openings on this day — pick another date.'}</Text>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
           {slots.map((s) => {
@@ -103,5 +122,6 @@ const styles = sheet({
   slot: { paddingVertical: 12, borderRadius: 12, borderWidth: 1, borderColor: '#efe6e2', backgroundColor: '#FFFFFF', alignItems: 'center' },
   slotActive: { backgroundColor: '#884952', borderColor: '#884952' },
   slotText: { fontFamily: 'Inter_600SemiBold', fontSize: 13, color: '#1e1b18' },
+  notice: { fontFamily: 'Inter_500Medium', fontSize: 12, color: '#884952', marginBottom: 10 },
   noSlots: { fontFamily: 'HankenGrotesk_400Regular', fontSize: 14, color: '#857374', paddingVertical: 16 },
 });

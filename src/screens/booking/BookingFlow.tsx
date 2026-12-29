@@ -15,6 +15,7 @@ import { addressLine, savedAddresses, type SavedAddress } from '@/utils/addresse
 import { formatPrice } from '@/utils/format';
 import { getErrorMessage } from '@/utils/errors';
 import { formatIstDate, formatIstTime } from '@/utils/ist';
+import { LEAD_TIME_MESSAGE, isLeadTimeError } from '@/utils/leadTime';
 import type { Service } from '@/types';
 
 // The booking flow, as in the app: SlotPicker → BookingConfirm → Payment.
@@ -159,6 +160,13 @@ export function BookingConfirmScreen() {
                     if ((e as { response?: { status?: number } })?.response?.status === 409) {
                       qc.invalidateQueries({ queryKey: ['slots', sel.artistId] });
                       showToast('That time was just taken — please pick another time.', 'error');
+                      navigate(`/book?${query(sel.artistId, sel.serviceIds)}`, { replace: true });
+                      return;
+                    }
+                    // 400 LEAD_TIME: now under 4 hours away — back to a fresh list.
+                    if (isLeadTimeError(e)) {
+                      qc.invalidateQueries({ queryKey: ['slots', sel.artistId] });
+                      showToast(getErrorMessage(e, LEAD_TIME_MESSAGE), 'error');
                       navigate(`/book?${query(sel.artistId, sel.serviceIds)}`, { replace: true });
                       return;
                     }
